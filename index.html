@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#120c08">
+<title>Marche au flambeau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120c08;--card:#21160f;--line:#3a2a1d;--ink:#fbeee0;--soft:#c9b39c;--fire:#ff8a1f;--gold:#ffc94a;--ok:#5fd38a;--ko:#ff6b5b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif}
+body{min-height:100vh;background:radial-gradient(120% 60% at 50% -10%,#3b1d08 0%,var(--bg) 60%) fixed}
+main{max-width:640px;margin:0 auto;padding:20px 16px 80px}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0 0 12px}
+h1{font-size:36px;color:var(--gold)}h2{font-size:26px}h3{font-size:20px}
+p{margin:0 0 12px}.soft{color:var(--soft)}.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 14px}
+label{display:block;font-weight:700;margin:12px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:17px;color:var(--ink);background:#150e09;border:2px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:80px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px 18px;min-height:48px;cursor:pointer;background:var(--line);color:var(--ink)}
+button.go{background:linear-gradient(180deg,var(--gold),var(--fire));color:#2a1300;width:100%;font-size:19px}
+button.ghost{background:none;border:2px solid var(--line)}
+button:disabled{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.seg button{flex:1;background:#150e09;border:2px solid var(--line)}
+.seg button.on{border-color:var(--fire);background:#3a1d08;color:var(--gold)}
+.flame{width:72px;height:96px;display:block;margin:6px auto 10px}
+.flame path{transform-origin:50% 100%;animation:flick 1.6s ease-in-out infinite alternate}
+@keyframes flick{from{transform:scaleY(1) rotate(-2deg)}to{transform:scaleY(1.08) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.flame path{animation:none}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.score{font-family:Fredoka,system-ui,sans-serif;font-size:28px;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
+.tile{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:16px;background:var(--card);border:2px solid var(--line);font-family:Fredoka,system-ui,sans-serif;font-size:30px;color:var(--ink);padding:6px}
+.tile small{font:12px Nunito;color:var(--soft)}
+.tile.done{border-color:var(--ok);color:var(--ok)}.tile.miss{border-color:var(--soft);color:var(--soft)}
+.big{font-size:22px;line-height:1.35}
+.fb{border-radius:14px;padding:14px;margin:12px 0;font-weight:700}
+.fb.ok{background:#123a22;color:var(--ok)}.fb.ko{background:#3e1712;color:var(--ko)}.fb.info{background:#2b2010;color:var(--gold)}
+.choices{display:grid;gap:10px}.choices button{text-align:left;background:#150e09;border:2px solid var(--line)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px}.tabs button{flex:none;padding:10px 14px;min-height:44px}
+.tabs button.on{background:var(--fire);color:#2a1300}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.pl{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.pl b{font-family:Fredoka,system-ui,sans-serif;font-size:22px;color:var(--gold);width:34px;flex:none}
+.pl div{flex:1}.pl button{min-height:40px;padding:8px 12px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:1px 7px;margin-right:4px;color:var(--soft)}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
+.kpi div{background:#150e09;border-radius:14px;padding:12px}.kpi b{display:block;font-family:Fredoka,system-ui,sans-serif;font-size:30px;color:var(--gold)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gold);color:#2a1300;font-weight:700;padding:12px 18px;border-radius:12px;display:none;z-index:9}
+.cards{display:none}
+@media print{
+  body{background:#fff}main,#toast{display:none!important}
+  .cards{display:grid!important;grid-template-columns:1fr 1fr;gap:6mm}
+  .pc{border:1px dashed #999;border-radius:4mm;padding:5mm;display:flex;gap:4mm;align-items:center;color:#000;break-inside:avoid;font:12pt Nunito,sans-serif}
+  .pc h4{font:600 14pt Fredoka,system-ui,sans-serif;margin:0 0 2mm}.pc .c{font:600 20pt monospace;letter-spacing:2px}
+  .pc .q{width:30mm;height:30mm;flex:none}.pc .q img,.pc .q canvas{width:30mm!important;height:30mm!important}
+}
+</style>
+</head>
+<body>
+<main id="app"><p class="soft">Chargement…</p></main>
+<div id="toast"></div>
+<div class="cards" id="cards"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const API = 'https://hkxyicsajwzbcuayyrzs.supabase.co/rest/v1/rpc/';
+const KEY = 'sb_publishable_YZ1bjA_KQfFe8yXv8VMYSA_qKiavp9A';
+const app = document.getElementById('app');
+const SAVE = 'flambeau_partie_v1';
+const BASE = location.origin + location.pathname;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const flame = '<svg class="flame" viewBox="0 0 60 80" aria-hidden="true"><path d="M30 4C38 20 50 28 50 46a20 20 0 0 1-40 0c0-10 6-16 10-22 2 8 6 10 8 10-2-12 0-20 2-30z" fill="#ff8a1f"/><path d="M30 34c5 8 10 11 10 19a10 10 0 0 1-20 0c0-6 5-9 6-14 1 4 3 5 4 5 0-4 0-7 0-10z" fill="#ffc94a"/><rect x="25" y="64" width="10" height="16" rx="3" fill="#7a4a24"/></svg>';
+
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+
+async function rpc(fn, args){
+  const r = await fetch(API + fn, {method:'POST', headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'}, body:JSON.stringify(args||{})});
+  if(!r.ok) throw new Error('Serveur indisponible ('+r.status+')');
+  return r.json();
+}
+function load(){try{return JSON.parse(localStorage.getItem(SAVE))}catch(e){return null}}
+function store(s){try{localStorage.setItem(SAVE, JSON.stringify(s))}catch(e){}}
+
+/* ---------- JEU ---------- */
+let S = null;
+
+function score(){return Object.values(S.rep).reduce((a,r)=>a+(r.pts||0),0)}
+function sync(fini){
+  if(!S || S.apercu || !S.token) return;
+  rpc('flambeau_envoyer',{p_token:S.token,p_score:score(),p_detail:S.rep,p_fini:!!fini}).then(()=>{S.envoye=true;store(S)}).catch(()=>{S.envoye=false;store(S)});
+}
+
+async function viewStart(){
+  S = load();
+  if(S && S.postes){ return viewBoard(); }
+  let titre = 'Marche au flambeau';
+  try{ const i = await rpc('flambeau_info'); if(i && i.titre) titre = i.titre; }catch(e){}
+  const code = new URLSearchParams(location.search).get('code') || '';
+  let boucle = '';
+  app.innerHTML = `${flame}<h1 style="text-align:center">${esc(titre)}</h1>
+  <p class="soft" style="text-align:center">Le jeu de piste de l'école de Corroy. Trouvez les réponses cachées le long du circuit !</p>
+  <div class="card">
+    <label for="code">Code de votre carte d'équipe</label>
+    <input id="code" autocomplete="off" autocapitalize="characters" value="${esc(code)}" placeholder="Ex. K7P2QX">
+    <label for="nom">Nom de votre équipe</label>
+    <input id="nom" maxlength="40" placeholder="Ex. Les Chouettes">
+    <label>Votre boucle</label>
+    <div class="row seg"><button data-b="1 km">1 km</button><button data-b="3 km">3 km</button></div>
+    <div id="err"></div>
+    <p></p><button class="go" id="go">C'est parti !</button>
+  </div>
+  <p class="soft small" style="text-align:center">Regardez l'écran seulement à l'arrêt, au poste. Jamais en marchant avec un flambeau.</p>`;
+  app.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{boucle=b.dataset.b;app.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b))});
+  document.getElementById('go').onclick = async e=>{
+    const err = document.getElementById('err');
+    e.target.disabled = true; err.innerHTML='';
+    try{
+      const r = await rpc('flambeau_demarrer',{p_code:document.getElementById('code').value,p_equipe:document.getElementById('nom').value,p_boucle:boucle});
+      if(r.erreur){ err.innerHTML = `<div class="fb ko">${esc(r.erreur)}</div>`; e.target.disabled=false; return; }
+      S = Object.assign(r,{rep:{},fini:false}); store(S); history.replaceState(null,'',BASE); viewBoard();
+    }catch(x){ err.innerHTML = `<div class="fb ko">Pas de connexion. Réessayez dans un instant.</div>`; e.target.disabled=false; }
+  };
+}
+
+function viewBoard(){
+  const done = S.postes.filter(p=>S.rep[p.id] && S.rep[p.id].fin).length;
+  app.innerHTML = `<div class="top"><div><h2 style="margin:0">${esc(S.equipe)}</h2><span class="soft small">${S.apercu?'Aperçu (rien n\'est enregistré) · ':''}Boucle ${esc(S.boucle)} · ${done}/${S.postes.length} postes</span></div><div class="score">${score()} pts</div></div>
+  <p class="soft">Arrivés à un poste ? Touchez son numéro.</p>
+  <div class="grid">${S.postes.map((p,i)=>{const r=S.rep[p.id];const c=r&&r.fin?(r.pts>0?'done':'miss'):'';return `<button class="tile ${c}" data-i="${i}">${esc(p.numero)}<small>${r&&r.fin?(r.pts>0?'+'+r.pts:'raté'):esc(p.lieu||'')}</small></button>`}).join('')}</div>
+  <p></p><button class="go" id="fin">${done===S.postes.length?'Voir notre résultat':'Terminer la marche'}</button>
+  ${S.apercu?'<p></p><button class="ghost" id="quit" style="width:100%">Quitter l\'aperçu</button>':''}`;
+  app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>viewPoste(+b.dataset.i));
+  document.getElementById('fin').onclick=()=>{
+    if(done<S.postes.length && !confirmBox()) return;
+    S.fini=true; store(S); sync(true); viewEnd();
+  };
+  const q=document.getElementById('quit'); if(q) q.onclick=()=>{localStorage.removeItem(SAVE); location.hash='equipe'; route();};
+  scrollTo(0,0);
+}
+function confirmBox(){
+  if(confirmBox.ok){confirmBox.ok=false;return true}
+  confirmBox.ok=true; toast('Il reste des postes. Touchez encore pour terminer.'); setTimeout(()=>confirmBox.ok=false,4000); return false;
+}
+
+function viewPoste(i){
+  const p = S.postes[i];
+  const r = S.rep[p.id] || (S.rep[p.id] = {essais:0,indice:false,pts:0,fin:false});
+  const answers = String(p.reponses||'').split('/').map(s=>s.trim()).filter(Boolean);
+  const nextI = S.postes.findIndex((q,j)=>j>i && !(S.rep[q.id]&&S.rep[q.id].fin));
+  let body = '';
+  if(r.fin){
+    body = `<div class="fb ${r.pts>0?'ok':'info'}">${r.pts>0?'Bravo ! +'+r.pts+' points':'La réponse était : '+esc(answers[0]||'')}</div>${p.anecdote?`<div class="card"><p class="soft small">Le saviez-vous ?</p><p>${esc(p.anecdote)}</p></div>`:''}`;
+  } else if(p.type==='photo'){
+    body = `<p class="soft">Prenez la photo avec l'appareil photo de votre téléphone, puis validez.</p><button class="go" id="photo">C'est fait !</button>`;
+  } else if(p.type==='choix'){
+    const ch = String(p.choix||'').split('/').map(s=>s.trim()).filter(Boolean);
+    body = `<div class="choices">${ch.map((c,k)=>`<button data-k="${k}">${esc(c)}</button>`).join('')}</div>`;
+  } else {
+    body = `<input id="rep" ${p.type==='comptage'?'inputmode="numeric"':''} autocomplete="off" placeholder="Votre réponse"><p></p><button class="go" id="ok">Valider</button>`;
+  }
+  const hint = !r.fin && p.indice ? (r.indice?`<div class="fb info">Indice : ${esc(p.indice)}</div>`:`<button class="ghost" id="hint" style="width:100%">Un indice ? (−${S.points_indice||3} points)</button>`) : '';
+  app.innerHTML = `<div class="top"><button class="ghost" id="back">← Postes</button><div class="score">${score()} pts</div></div>
+  <div class="card"><p class="soft small">Poste ${esc(p.numero)}${p.lieu?' · '+esc(p.lieu):''} · ${p.points} points</p><p class="big">${esc(p.enonce)}</p>
+  <div id="fb"></div>${body}<p></p>${hint}</div>
+  ${r.fin?`<button class="go" id="next">${nextI>=0?'Poste suivant':'Retour aux postes'}</button>`:''}`;
+  const finish = (pts)=>{r.fin=true;r.pts=Math.max(0,pts-(r.indice?(S.points_indice||3):0));store(S);sync(false);viewPoste(i)};
+  const wrong = ()=>{
+    r.essais++; store(S);
+    if(r.essais>=3 || p.type==='choix' && r.essais>=2){ finish(0); return; }
+    document.getElementById('fb').innerHTML = `<div class="fb ko">Pas tout à fait… Encore ${(p.type==='choix'?2:3)-r.essais} essai(s).</div>`;
+  };
+  const gain = ()=> r.essais===0 ? p.points : Math.ceil(p.points/2);
+  document.getElementById('back').onclick = viewBoard;
+  const nx = document.getElementById('next'); if(nx) nx.onclick = ()=> nextI>=0 ? viewPoste(nextI) : viewBoard();
+  const h = document.getElementById('hint'); if(h) h.onclick = ()=>{r.indice=true;store(S);viewPoste(i)};
+  const ph = document.getElementById('photo'); if(ph) ph.onclick = ()=>finish(p.points);
+  app.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>{
+    const ch = String(p.choix||'').split('/').map(s=>s.trim());
+    if(answers.some(a=>norm(a)===norm(ch[+b.dataset.k]))) finish(gain()); else { b.disabled=true; wrong(); }
+  });
+  const ok = document.getElementById('ok');
+  if(ok){
+    const inp = document.getElementById('rep');
+    const check = ()=>{
+      const v = inp.value; if(!norm(v)) return;
+      const good = answers.some(a=> norm(a)===norm(v) || (p.type==='comptage' && /^\d+$/.test(a.trim()) && parseInt(v,10)===parseInt(a,10)));
+      if(good) finish(gain()); else { inp.value=''; wrong(); }
+    };
+    ok.onclick = check; inp.onkeydown = e=>{if(e.key==='Enter')check()};
+  }
+  scrollTo(0,0);
+}
+
+function viewEnd(){
+  const n = S.postes.filter(p=>S.rep[p.id]&&S.rep[p.id].pts>0).length;
+  app.innerHTML = `${flame}<h1 style="text-align:center">Bravo, ${esc(S.equipe)} !</h1>
+  <div class="card" style="text-align:center"><div class="score" style="font-size:56px">${score()} points</div>
+  <p class="soft">${n} poste(s) réussi(s) sur ${S.postes.length} · boucle ${esc(S.boucle)}</p>
+  <p class="big">${esc(S.message_fin||'')}</p></div>
+  <button class="ghost" id="back" style="width:100%">Revoir les postes</button>
+  <p class="soft small" style="text-align:center" id="st">${S.apercu?'Aperçu : rien n\'est enregistré.':''}</p>`;
+  document.getElementById('back').onclick = viewBoard;
+  if(!S.apercu){ const t=setInterval(()=>{ if(S.envoye){document.getElementById('st')&&(document.getElementById('st').textContent='Score bien envoyé à l\'école. Merci !');clearInterval(t)} else sync(true)},4000); }
+  scrollTo(0,0);
+}
+
+/* ---------- MOT DE PASSE ---------- */
+function askPwd(kind, title, then){
+  const k = 'flambeau_mdp_'+kind;
+  const saved = sessionStorage.getItem(k);
+  if(saved) return then(saved);
+  app.innerHTML = `<h1>${esc(title)}</h1><div class="card"><label for="pw">Mot de passe</label><input id="pw" type="password"><div id="err"></div><p></p><button class="go" id="go">Entrer</button></div><p><a href="${esc(BASE)}" style="color:var(--soft)">← Retour au jeu</a></p>`;
+  const go = ()=>{ const v=document.getElementById('pw').value; sessionStorage.setItem(k,v); then(v); };
+  document.getElementById('go').onclick = go; document.getElementById('pw').onkeydown = e=>{if(e.key==='Enter')go()};
+}
+function badPwd(kind,msg){ sessionStorage.removeItem('flambeau_mdp_'+kind); toast(msg||'Mot de passe incorrect'); route(); }
+
+/* ---------- PAGE ÉQUIPE ---------- */
+let A = null, tab = 'postes', MDP = '';
+async function viewEquipe(){
+  askPwd('equipe','Espace équipe', async pw=>{
+    MDP = pw;
+    try{ A = await rpc('flambeau_admin',{p_mdp:pw}); }catch(e){ app.innerHTML='<div class="fb ko">Serveur injoignable.</div>'; return; }
+    if(A.erreur) return badPwd('equipe',A.erreur);
+    drawEquipe();
+  });
+}
+async function reloadA(){ A = await rpc('flambeau_admin',{p_mdp:MDP}); drawEquipe(); }
+function drawEquipe(){
+  const T = {postes:'Postes',cartes:'Cartes',equipes:'Équipes',reglages:'Réglages'};
+  app.innerHTML = `<div class="top"><h2 style="margin:0">Espace équipe</h2><a href="#stand" style="color:var(--soft)">Stand →</a></div>
+  <div class="tabs">${Object.entries(T).map(([k,v])=>`<button data-t="${k}" class="${tab===k?'on':''}">${v}</button>`).join('')}</div><div id="pane"></div>`;
+  app.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;drawEquipe()});
+  ({postes:paneP,cartes:paneC,equipes:paneE,reglages:paneR})[tab](document.getElementById('pane'));
+}
+function paneP(el){
+  const P = A.postes;
+  const n1 = P.filter(p=>p.actif&&p.boucle!=='3 km').length, n3 = P.filter(p=>p.actif&&p.boucle!=='1 km').length;
+  el.innerHTML = `<div class="row"><button class="go" id="new">+ Nouveau poste</button></div><p></p>
+  <div class="row"><button class="ghost" data-ap="1 km">Tester la boucle 1 km (${n1})</button><button class="ghost" data-ap="3 km">Tester la boucle 3 km (${n3})</button></div>
+  <div class="card" style="margin-top:14px">${P.length?P.map((p,i)=>`<div class="pl"><b>${esc(p.numero)}</b><div><span class="tag">${esc(p.boucle)}</span><span class="tag">${esc(p.type)}</span>${p.actif?'':'<span class="tag">masqué</span>'}<br>${esc(p.enonce)}<br><span class="soft small">${esc(p.lieu)}${p.reponses?' · Réponse : '+esc(p.reponses):''}</span></div><button data-e="${i}">Modifier</button></div>`).join(''):'<p class="soft">Aucun poste pour l\'instant.</p>'}</div>`;
+  el.querySelector('#new').onclick=()=>editPoste({boucle:'Les deux',numero:(Math.max(0,...P.map(p=>p.numero))+1),type:'question',points:10,actif:true});
+  el.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editPoste(P[+b.dataset.e]));
+  el.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{
+    const bo=b.dataset.ap;
+    const postes=A.postes.filter(p=>p.actif&&(p.boucle===bo||p.boucle==='Les deux')).sort((a,b)=>a.numero-b.numero);
+    S={apercu:true,token:null,equipe:'Aperçu',boucle:bo,titre:A.reglages.titre,message_fin:A.reglages.message_fin,points_indice:A.reglages.points_indice,postes,rep:{},fini:false};
+    store(S); location.hash=''; history.replaceState(null,'',BASE); viewBoard();
+  });
+}
+function editPoste(p){
+  const types = {question:'Question (réponse à taper)',choix:'Choix multiple',comptage:'Comptage (un nombre)',mot:'Mot caché',photo:'Photo défi (pas de vérification)'};
+  app.innerHTML = `<div class="top"><button class="ghost" id="back">← Postes</button></div>
+  <div class="card"><h3>${p.id?'Modifier le poste':'Nouveau poste'}</h3>
+  <div class="row"><div><label for="numero">N° du poste</label><input id="numero" type="number" min="1" value="${esc(p.numero)}"></div>
+  <div><label for="boucle">Boucle</label><select id="boucle">${['Les deux','1 km','3 km'].map(b=>`<option ${p.boucle===b?'selected':''}>${b}</option>`).join('')}</select></div></div>
+  <label for="lieu">Lieu (repère pour les bénévoles)</label><input id="lieu" value="${esc(p.lieu)}" placeholder="Ex. Banc devant l'église">
+  <label for="type">Type d'épreuve</label><select id="type">${Object.entries(types).map(([k,v])=>`<option value="${k}" ${p.type===k?'selected':''}>${v}</option>`).join('')}</select>
+  <label for="enonce">Énoncé (ce que lit l'équipe)</label><textarea id="enonce">${esc(p.enonce)}</textarea>
+  <div id="wchoix"><label for="choix">Propositions, séparées par /</label><input id="choix" value="${esc(p.choix)}" placeholder="chouette / renard / hérisson"></div>
+  <div id="wrep"><label for="reponses">Réponse(s) acceptée(s), séparées par /</label><input id="reponses" value="${esc(p.reponses)}" placeholder="7 / sept"><p class="soft small">Les majuscules, accents et espaces ne comptent pas.</p></div>
+  <label for="indice">Indice (facultatif)</label><input id="indice" value="${esc(p.indice)}">
+  <label for="anecdote">Anecdote affichée après la réponse (facultatif)</label><textarea id="anecdote">${esc(p.anecdote)}</textarea>
+  <div class="row"><div><label for="points">Points</label><input id="points" type="number" min="0" value="${esc(p.points)}"></div>
+  <div><label for="actif">Visible dans le jeu</label><select id="actif"><option value="true" ${p.actif?'selected':''}>Oui</option><option value="false" ${p.actif?'':'selected'}>Non (masqué)</option></select></div></div>
+  <div id="err"></div><p></p><button class="go" id="save">Enregistrer</button>
+  ${p.id?'<p></p><button class="ghost" id="del" style="width:100%">Supprimer ce poste</button>':''}</div>`;
+  const ty = document.getElementById('type');
+  const upd = ()=>{document.getElementById('wchoix').style.display=ty.value==='choix'?'':'none';document.getElementById('wrep').style.display=ty.value==='photo'?'none':''};
+  ty.onchange = upd; upd();
+  document.getElementById('back').onclick = drawEquipe;
+  const v = id=>document.getElementById(id).value;
+  document.getElementById('save').onclick = async e=>{
+    e.target.disabled=true;
+    const d = {id:p.id||'',numero:parseInt(v('numero'),10)||1,boucle:v('boucle'),lieu:v('lieu'),type:v('type'),enonce:v('enonce'),choix:v('choix'),reponses:v('reponses'),indice:v('indice'),anecdote:v('anecdote'),points:parseInt(v('points'),10)||0,actif:v('actif')==='true'};
+    if(d.type==='choix' && d.reponses && !d.choix.split('/').some(c=>norm(c)===norm(d.reponses.split('/')[0]))){document.getElementById('err').innerHTML='<div class="fb ko">La bonne réponse doit être une des propositions.</div>';e.target.disabled=false;return}
+    try{ const r = await rpc('flambeau_admin_poste',{p_mdp:MDP,p:d}); if(r.erreur){document.getElementById('err').innerHTML=`<div class="fb ko">${esc(r.erreur)}</div>`;e.target.disabled=false;return} toast('Poste enregistré'); await reloadA(); }
+    catch(x){ document.getElementById('err').innerHTML='<div class="fb ko">Pas de connexion.</div>'; e.target.disabled=false; }
+  };
+  const del = document.getElementById('del');
+  if(del) del.onclick = async ()=>{ if(!confirmBox()) return; await rpc('flambeau_admin_supprimer_poste',{p_mdp:MDP,p_id:p.id}); toast('Poste supprimé'); await reloadA(); };
+  scrollTo(0,0);
+}
+function paneC(el){
+  const C = A.codes, act = C.filter(c=>c.active);
+  el.innerHTML = `<div class="card"><h3>Créer des cartes d'équipe</h3><p class="soft">Chaque carte porte un code unique et un QR. Le stand l'active quand la famille a payé.</p>
+  <div class="row"><input id="nb" type="number" min="1" max="300" value="50"><button class="go" id="gen" style="flex:2">Créer</button></div></div>
+  <div class="card"><div class="kpi"><div><b>${C.length}</b>cartes</div><div><b>${act.length}</b>activées</div><div><b>${act.reduce((a,c)=>a+c.personnes,0)} €</b>récoltés</div></div><p></p>
+  <button class="ghost" id="print" style="width:100%">Imprimer les cartes non activées</button>
+  <p class="soft small">Astuce : ouvrez cette page sur un ordinateur pour imprimer (8 cartes par page A4).</p></div>
+  <div class="card"><table><tr><th>Code</th><th>État</th></tr>${C.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td>${c.active?esc(c.personnes)+' pers.':'<span class="soft">pas activée</span>'}</td></tr>`).join('')}</table></div>`;
+  el.querySelector('#gen').onclick = async e=>{ e.target.disabled=true; const r=await rpc('flambeau_admin_codes',{p_mdp:MDP,p_nombre:parseInt(el.querySelector('#nb').value,10)||0}); if(r.erreur) toast(r.erreur); else toast(r.ok+' cartes créées'); await reloadA(); };
+  el.querySelector('#print').onclick = ()=>printCards(C.filter(c=>!c.active));
+}
+function printCards(list){
+  const box = document.getElementById('cards');
+  box.innerHTML = list.map(c=>`<div class="pc"><div class="q" data-c="${esc(c.code)}"></div><div><h4>${esc(A.reglages.titre)}</h4>Scannez le QR ou allez sur le site du jeu et tapez le code :<div class="c">${esc(c.code)}</div><small>Une carte = une équipe. Activée au stand (1 € par participant).</small></div></div>`).join('');
+  box.querySelectorAll('.q').forEach(q=>{ if(window.QRCode) new QRCode(q,{text:BASE+'?code='+q.dataset.c,width:240,height:240,correctLevel:QRCode.CorrectLevel.M}); });
+  setTimeout(()=>window.print(),400);
+}
+function paneE(el){
+  const E = A.equipes;
+  el.innerHTML = `<div class="card"><h3>Équipes (${E.length})</h3>${E.length?`<table><tr><th>Équipe</th><th>Boucle</th><th>Score</th></tr>${E.map(e=>`<tr><td>${esc(e.nom)}${e.fini?' ✓':''}</td><td>${esc(e.boucle)}</td><td><b>${esc(e.score)}</b></td></tr>`).join('')}</table>`:'<p class="soft">Aucune équipe n\'a encore commencé.</p>'}
+  <p></p><button class="ghost" id="rl" style="width:100%">Actualiser</button></div>`;
+  el.querySelector('#rl').onclick = reloadA;
+}
+function paneR(el){
+  const R = A.reglages;
+  el.innerHTML = `<div class="card"><label for="titre">Titre de la soirée</label><input id="titre" value="${esc(R.titre)}">
+  <label for="mf">Message de fin</label><textarea id="mf">${esc(R.message_fin)}</textarea>
+  <label for="pi">Points retirés pour un indice</label><input id="pi" type="number" min="0" value="${esc(R.points_indice)}">
+  <p></p><button class="go" id="sv">Enregistrer</button></div>
+  <div class="card"><p class="soft small">Lien du jeu pour les parents : ${esc(BASE)}<br>Lien de cette page : ${esc(BASE)}#equipe<br>Lien du stand : ${esc(BASE)}#stand</p></div>`;
+  el.querySelector('#sv').onclick = async ()=>{ await rpc('flambeau_admin_reglages',{p_mdp:MDP,p:{titre:el.querySelector('#titre').value,message_fin:el.querySelector('#mf').value,points_indice:parseInt(el.querySelector('#pi').value,10)}}); toast('Réglages enregistrés'); await reloadA(); };
+}
+
+/* ---------- STAND ---------- */
+function viewStand(){
+  askPwd('stand','Stand d\'accueil', async pw=>{
+    let b; try{ b = await rpc('flambeau_stand_bilan',{p_mdp:pw}); }catch(e){ app.innerHTML='<div class="fb ko">Serveur injoignable.</div>'; return; }
+    if(b.erreur) return badPwd('stand',b.erreur);
+    let n = 2;
+    app.innerHTML = `<h1>Stand d'accueil</h1>
+    <div class="card"><label for="code">Code de la carte</label><input id="code" autocapitalize="characters" autocomplete="off" placeholder="Ex. K7P2QX">
+    <label>Nombre de participants</label>
+    <div class="row" style="align-items:center"><button id="m" style="flex:none;width:56px">−</button><div class="score" id="n" style="text-align:center">2</div><button id="p" style="flex:none;width:56px">+</button></div>
+    <p class="big" style="text-align:center">À encaisser : <b id="eur">2 €</b></p>
+    <div id="fb"></div><button class="go" id="go">Activer la carte</button></div>
+    <div class="card"><div class="kpi"><div><b>${b.cartes}</b>cartes</div><div><b>${b.personnes} €</b>récoltés</div><div><b>${b.finies}/${b.parties}</b>arrivées</div></div>
+    <p></p>${b.dernieres.length?`<p class="soft small">Dernières : ${b.dernieres.map(d=>esc(d.code)+' ('+esc(d.personnes)+')').join(', ')}</p>`:''}</div>`;
+    const set = v=>{n=Math.min(20,Math.max(1,v));document.getElementById('n').textContent=n;document.getElementById('eur').textContent=n+' €'};
+    document.getElementById('m').onclick=()=>set(n-1); document.getElementById('p').onclick=()=>set(n+1);
+    document.getElementById('go').onclick = async e=>{
+      e.target.disabled=true;
+      try{ const r = await rpc('flambeau_stand_activer',{p_mdp:pw,p_code:document.getElementById('code').value,p_personnes:n});
+        if(r.erreur){ document.getElementById('fb').innerHTML=`<div class="fb ko">${esc(r.erreur)}</div>`; e.target.disabled=false; return; }
+        toast('Carte '+r.code+' activée : '+r.personnes+' €'); viewStand();
+      }catch(x){ document.getElementById('fb').innerHTML='<div class="fb ko">Pas de connexion.</div>'; e.target.disabled=false; }
+    };
+  });
+}
+
+function route(){
+  const h = location.hash.replace('#','');
+  if(h==='equipe') return viewEquipe();
+  if(h==='stand') return viewStand();
+  const s = load();
+  if(s && s.fini) { S = s; return viewEnd(); }
+  return viewStart();
+}
+addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
